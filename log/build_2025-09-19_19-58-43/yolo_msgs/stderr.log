@@ -1,0 +1,13 @@
+CMake Error at /Users/mab/miniforge3/envs/ros2mac2/share/cmake-4.1/Modules/FindPackageHandleStandardArgs.cmake:227 (message):
+  Could NOT find Python (missing: Python_EXECUTABLE Python_INCLUDE_DIRS
+  Python_LIBRARIES Python_NumPy_INCLUDE_DIRS Interpreter Development NumPy
+  Development.Module Development.Embed)
+Call Stack (most recent call first):
+  /Users/mab/miniforge3/envs/ros2mac2/share/cmake-4.1/Modules/FindPackageHandleStandardArgs.cmake:591 (_FPHSA_FAILURE_MESSAGE)
+  /Users/mab/miniforge3/envs/ros2mac2/share/cmake-4.1/Modules/FindPython.cmake:727 (find_package_handle_standard_args)
+  /Users/mab/miniforge3/envs/ros2mac2/share/rosidl_generator_py/cmake/rosidl_generator_py_generate_interfaces.cmake:34 (find_package)
+  /Users/mab/miniforge3/envs/ros2mac2/share/ament_cmake_core/cmake/core/ament_execute_extensions.cmake:48 (include)
+  /Users/mab/miniforge3/envs/ros2mac2/share/rosidl_cmake/cmake/rosidl_generate_interfaces.cmake:286 (ament_execute_extensions)
+  CMakeLists.txt:10 (rosidl_generate_interfaces)
+
+

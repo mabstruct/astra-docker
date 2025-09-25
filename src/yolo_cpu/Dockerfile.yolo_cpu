@@ -1,0 +1,44 @@
+# File: Dockerfile.yolo_cpu
+ARG ROS_DISTRO=humble
+FROM ros:${ROS_DISTRO}-ros-base
+
+SHELL ["/bin/bash","-c"]
+WORKDIR /ws
+
+# OS + ROS deps (cv_bridge from apt is compiled vs NumPy 1.x)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      python3 python3-pip python3-setuptools python3-wheel git ca-certificates \
+      python3-colcon-common-extensions \
+      ros-${ROS_DISTRO}-cv-bridge ros-${ROS_DISTRO}-image-transport \
+    && rm -rf /var/lib/apt/lists/*
+
+# --- Python deps (PINNED) ---
+# 1) Install CPU torch stack from PyTorch CPU index
+# 2) Install a compatible OpenCV headless and lock NumPy to 1.26.x
+# 3) Install Ultralytics + its common deps (but DO NOT install opencv-python GUI wheel)
+ENV PIP_NO_CACHE_DIR=1
+ARG TORCH_VER=2.4.0
+ARG TV_VER=0.19.0
+ARG TA_VER=2.4.0
+RUN python3 -m pip install --upgrade pip && \
+    PIP_INDEX_URL=https://download.pytorch.org/whl/cpu \
+    python3 -m pip install torch==${TORCH_VER} torchvision==${TV_VER} torchaudio==${TA_VER} && \
+    python3 -m pip install \
+        "numpy==1.26.4" \
+        "opencv-python-headless<4.11" \
+        tqdm requests scipy pandas matplotlib ultralytics-thop py-cpuinfo && \
+    python3 -m pip install ultralytics==8.3.168
+
+# yolo_ros source + build
+RUN git clone --depth=1 https://github.com/mgonzs13/yolo_ros /ws/src/yolo_ros
+RUN source /opt/ros/${ROS_DISTRO}/setup.bash && colcon build --merge-install
+
+# Convenience
+RUN echo 'source /opt/ros/${ROS_DISTRO}/setup.bash' >> /root/.bashrc && \
+    echo 'source /ws/install/setup.bash' >> /root/.bashrc
+
+# Stop Ultralytics from “auto installing” surprises at runtime
+ENV ULTRALYTICS_IGNORE_REQUIREMENTS=1 \
+    YOLO_SKIP_AUTO_INSTALL=1
+
+CMD ["bash"]

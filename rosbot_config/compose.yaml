@@ -1,0 +1,73 @@
+version: "3.8"
+
+x-common-env: &ros_env
+  RMW_IMPLEMENTATION: rmw_fastrtps_cpp
+  ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-0}"
+
+services:
+  microros:
+    image: husarion/micro-ros-agent:humble
+    container_name: microros
+    restart: unless-stopped
+    environment: *ros_env
+    devices:
+      - "${SERIAL_PORT:?Set SERIAL_PORT, e.g. /dev/ttyUSB0}:${SERIAL_PORT:?Set SERIAL_PORT}"
+    command: >
+      ros2 run micro_ros_agent micro_ros_agent serial --dev ${SERIAL_PORT} -b ${MICROROS_BAUD:-115200} -v6
+    # group_add not needed if running as root; keep if your image uses a non-root user
+    # group_add: ["dialout"]
+
+  rosbot:
+    image: husarion/rosbot:humble
+    container_name: rosbot
+    restart: unless-stopped
+    environment: *ros_env
+    depends_on:
+      - microros
+    command: >
+      ros2 launch rosbot_bringup bringup.launch.py
+
+  # Orbbec / Astra 2 camera
+  astra:
+    image: husarion/astra:humble
+    container_name: astra
+    # Easiest path: privileged, so UVC/HID just work
+    privileged: true
+    restart: unless-stopped
+    environment: *ros_env
+    devices:
+      - "/dev/bus/usb:/dev/bus/usb"
+    # Prefer passing params instead of bind-mounting internal files
+    command: >
+      ros2 launch astra_camera astra_mini.launch.py
+      publish_point_cloud:=true depth_registration:=true
+
+  rplidar:
+    image: husarion/rplidar:humble
+    container_name: rplidar
+    restart: unless-stopped
+    environment: *ros_env
+    devices:
+      - "${LIDAR_SERIAL:?}:/dev/ttyUSB0"
+    command: >
+      ros2 launch sllidar_ros2 sllidar_launch.py
+      serial_baudrate:=${RPLIDAR_BAUDRATE:-256000}
+
+  yolo_ros:
+    image: yolo_ros_cpu:local
+    container_name: yolo_ros
+    restart: unless-stopped
+    networks:
+      - default
+    depends_on:
+      - astra
+    environment:
+      RMW_IMPLEMENTATION: rmw_fastrtps_cpp
+      ROS_DOMAIN_ID: "0"
+      ULTRALYTICS_IGNORE_REQUIREMENTS: "1"
+      YOLO_SKIP_AUTO_INSTALL: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    command: >
+      bash -lc "source /opt/ros/humble/setup.bash &&
+                source /ws/install/setup.bash &&
+                ros2 launch yolo_bringup yolov8.launch.py model:=yolov8n.pt device:=cpu input_image_topic:=/camera/color/image_raw use_3d:=False"

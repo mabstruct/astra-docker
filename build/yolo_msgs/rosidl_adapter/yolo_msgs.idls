@@ -1,0 +1,13 @@
+/Users/mab/dev/ros_ws/build/yolo_msgs/rosidl_adapter/yolo_msgs:msg/Point2D.idl
+/Users/mab/dev/ros_ws/build/yolo_msgs/rosidl_adapter/yolo_msgs:msg/Vector2.idl
+/Users/mab/dev/ros_ws/build/yolo_msgs/rosidl_adapter/yolo_msgs:msg/Pose2D.idl
+/Users/mab/dev/ros_ws/build/yolo_msgs/rosidl_adapter/yolo_msgs:msg/BoundingBox2D.idl
+/Users/mab/dev/ros_ws/build/yolo_msgs/rosidl_adapter/yolo_msgs:msg/BoundingBox3D.idl
+/Users/mab/dev/ros_ws/build/yolo_msgs/rosidl_adapter/yolo_msgs:msg/Mask.idl
+/Users/mab/dev/ros_ws/build/yolo_msgs/rosidl_adapter/yolo_msgs:msg/KeyPoint2D.idl
+/Users/mab/dev/ros_ws/build/yolo_msgs/rosidl_adapter/yolo_msgs:msg/KeyPoint2DArray.idl
+/Users/mab/dev/ros_ws/build/yolo_msgs/rosidl_adapter/yolo_msgs:msg/KeyPoint3D.idl
+/Users/mab/dev/ros_ws/build/yolo_msgs/rosidl_adapter/yolo_msgs:msg/KeyPoint3DArray.idl
+/Users/mab/dev/ros_ws/build/yolo_msgs/rosidl_adapter/yolo_msgs:msg/Detection.idl
+/Users/mab/dev/ros_ws/build/yolo_msgs/rosidl_adapter/yolo_msgs:msg/DetectionArray.idl
+/Users/mab/dev/ros_ws/build/yolo_msgs/rosidl_adapter/yolo_msgs:srv/SetClasses.idl

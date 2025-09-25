@@ -1,0 +1,37 @@
+{
+	"cmake" : 
+	{
+		"generator" : 
+		{
+			"multiConfig" : false,
+			"name" : "Unix Makefiles"
+		},
+		"paths" : 
+		{
+			"cmake" : "/Users/mab/miniforge3/envs/ros2mac2/bin/cmake",
+			"cpack" : "/Users/mab/miniforge3/envs/ros2mac2/bin/cpack",
+			"ctest" : "/Users/mab/miniforge3/envs/ros2mac2/bin/ctest",
+			"root" : "/Users/mab/miniforge3/envs/ros2mac2/share/cmake-4.1"
+		},
+		"version" : 
+		{
+			"isDirty" : false,
+			"major" : 4,
+			"minor" : 1,
+			"patch" : 1,
+			"string" : "4.1.1",
+			"suffix" : ""
+		}
+	},
+	"objects" : [],
+	"reply" : 
+	{
+		"client-colcon-cmake" : 
+		{
+			"codemodel-v2" : 
+			{
+				"error" : "no buildsystem generated"
+			}
+		}
+	}
+}

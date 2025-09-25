@@ -1,0 +1,82 @@
+services:
+  astra:
+    command:
+    - ros2
+    - launch
+    - astra_camera
+    - astra_mini.launch.py
+    - publish_point_cloud:=true
+    - depth_registration:=true
+    container_name: astra
+    devices:
+    - /dev/bus/usb:/dev/bus/usb
+    environment:
+      RMW_IMPLEMENTATION: rmw_fastrtps_cpp
+      ROS_DOMAIN_ID: "0"
+    image: husarion/astra:humble
+    networks:
+      default: null
+    privileged: true
+    restart: unless-stopped
+  microros:
+    command:
+    - ros2
+    - run
+    - micro_ros_agent
+    - micro_ros_agent
+    - serial
+    - --dev
+    - /dev/ttyS4
+    - -b
+    - "576000"
+    - -v6
+    container_name: microros
+    devices:
+    - /dev/ttyS4:/dev/ttyS4
+    environment:
+      RMW_IMPLEMENTATION: rmw_fastrtps_cpp
+      ROS_DOMAIN_ID: "0"
+    image: husarion/micro-ros-agent:humble
+    networks:
+      default: null
+    restart: unless-stopped
+  rosbot:
+    command:
+    - ros2
+    - launch
+    - rosbot_bringup
+    - bringup.launch.py
+    container_name: rosbot
+    depends_on:
+      microros:
+        condition: service_started
+    environment:
+      RMW_IMPLEMENTATION: rmw_fastrtps_cpp
+      ROS_DOMAIN_ID: "0"
+    image: husarion/rosbot:humble
+    networks:
+      default: null
+    restart: unless-stopped
+  rplidar:
+    command:
+    - ros2
+    - launch
+    - sllidar_ros2
+    - sllidar_launch.py
+    - serial_baudrate:=256000
+    container_name: rplidar
+    devices:
+    - /dev/ttyUSB0:/dev/ttyUSB0
+    environment:
+      RMW_IMPLEMENTATION: rmw_fastrtps_cpp
+      ROS_DOMAIN_ID: "0"
+    image: husarion/rplidar:humble
+    networks:
+      default: null
+    restart: unless-stopped
+networks:
+  default:
+    name: husarion_ws_default
+x-common-env:
+  RMW_IMPLEMENTATION: rmw_fastrtps_cpp
+  ROS_DOMAIN_ID: "0"
