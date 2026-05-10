@@ -1,5 +1,29 @@
 # ROSBot YOLO Project - Quick Reference Guide
 
+## Start/Stop Cheatsheet
+
+```bash
+# START (robot base + lidar)
+ssh rosbot-ai
+cd ~/husarion_ws
+export LIDAR_SERIAL=/dev/ttyUSB0
+docker compose up -d microros rosbot rplidar
+# Check /scan right away (15s after start). If not publishing yet, retry every 30s.
+# DDS discovery sometimes takes minutes after a cold boot, but often works immediately.
+docker exec rplidar bash -lc 'source /opt/ros/humble/setup.bash && timeout 15 ros2 topic hz /scan --window 5'
+# If no data, wait 30s and retry. Only escalate after 10+ minutes of no output.
+
+# STOP (all compose services)
+ssh rosbot-ai
+cd ~/husarion_ws
+docker compose down
+docker ps --format 'table {{.Names}}\t{{.Status}}'
+```
+
+Notes:
+- If your compose directory is not `~/husarion_ws`, run the same commands in the directory containing `compose.yaml`.
+- If `/scan` is missing, restart LiDAR with explicit mapping: `LIDAR_SERIAL=/dev/ttyUSB0 docker compose up -d rplidar`.
+
 ## Project Structure
 ```
 /Users/mab/dev/ros_ws/
@@ -67,6 +91,71 @@ docker compose restart yolo_ros # Restart if needed
 docker exec -it astra ros2 topic list | grep camera
 docker exec -it yolo_ros ros2 topic list | grep yolo
 ros2 topic hz /yolo/detections  # Check detection rate
+```
+
+## HOWTO Start Robot + LiDAR (Repeatable)
+
+Use this sequence when you want the base robot stack up and want to confirm LiDAR is publishing `/scan`.
+
+```bash
+# 1) Connect using the configured SSH alias/key
+ssh rosbot-ai
+
+# 2) Go to the directory that contains compose.yaml
+# Common location in this project:
+cd ~/husarion_ws
+
+# 3) Ensure LiDAR serial mapping is set (or present in .env)
+export LIDAR_SERIAL=/dev/ttyUSB0
+
+# 4) Start core services (robot + lidar; add astra/yolo as needed)
+docker compose up -d microros rosbot rplidar
+
+# 5) Verify rplidar container status
+docker ps --filter name=rplidar --format 'table {{.Names}}\t{{.Status}}'
+
+# 6) Verify LiDAR topic exists and is publishing
+# Check right away — it often works immediately.
+# If not publishing, wait 30s and retry. DDS discovery can occasionally
+# take several minutes after a cold boot, but usually starts quickly.
+docker exec rplidar bash -lc 'source /opt/ros/humble/setup.bash && ros2 topic list | grep -E ^/scan$'
+docker exec rplidar bash -lc 'source /opt/ros/humble/setup.bash && timeout 15 ros2 topic hz /scan --window 5'
+```
+
+Expected result: `/scan` appears and publishes around ~10-12 Hz.  
+**If not publishing yet**: Wait 30 seconds and retry step 6. DDS discovery can occasionally take several minutes after a cold boot but often works on the first try. Only escalate after 10+ minutes of no output.
+
+If `rplidar` is up but `/scan` is still missing after 10+ minutes, restart only LiDAR with explicit serial mapping:
+
+```bash
+docker compose down rplidar
+LIDAR_SERIAL=/dev/ttyUSB0 docker compose up -d rplidar
+docker logs rplidar --tail 80
+```
+
+## HOWTO Stop Robot + Containers (Repeatable)
+
+Use this to cleanly stop the running ROSBot stack from the compose project.
+
+```bash
+# 1) Connect to the robot
+ssh rosbot-ai
+
+# 2) Go to the compose project directory
+cd ~/husarion_ws
+
+# 3) Stop and remove compose-managed containers + network
+docker compose down
+
+# 4) Verify no containers are still running
+docker ps --format 'table {{.Names}}\t{{.Status}}'
+```
+
+Optional: stop only LiDAR service (keep other services running):
+
+```bash
+docker compose stop rplidar
+docker compose rm -f rplidar
 ```
 
 ### 🔌 Network Testing

@@ -1,0 +1,15 @@
+{
+  "timestamp": "2025-09-26T08:53:42Z",
+  "container_running": true,
+  "container_status": "Up 22 seconds (unhealthy)",
+  "device_env_var": "LIDAR_SERIAL",
+  "device_path": "(unset)",
+  "host_device_exists": false,
+  "container_device_exists": true,
+  "scan_topic_present": true,
+  "scan_rate_line": "\tmin: 0.078s max: 0.087s std dev: 0.00179s window: 27",
+  "baud_rate": "256000",
+  "issue_classification": "operational",
+  "recommendation": "No action; integrate downstream",
+  "log_errors_tail": "sed: -e expression #1, char 6: unterminated `s' command"
+}

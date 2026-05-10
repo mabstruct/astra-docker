@@ -58,6 +58,33 @@ ssh rosbot-ai "echo 'AI Agent SSH access successful'"
 ssh rosbot-ai "docker ps --format 'table {{.Names}}\t{{.Status}}'"
 ```
 
+#### Step 1.5: Environment Variables for Automation (NEW)
+Set one of the following in shells where AI automation runs:
+
+Preferred (single token target, leverages SSH config):
+```bash
+export ROSBOT_TARGET=rosbot-ai
+```
+
+Alternate (explicit user + IP):
+```bash
+export ROSBOT_HOST=192.168.1.42   # robot IP
+export ROSBOT_USER=rosbot         # optional (defaults to rosbot)
+```
+
+You can also embed user in host:
+```bash
+export ROSBOT_HOST=rosbot@192.168.1.42
+```
+
+Priority order inside scripts:
+1. ROSBOT_TARGET (alias or user@host)
+2. ROSBOT_HOST (+ ROSBOT_USER if no @ present)
+3. rosbot_exec helper function (if sourced and FORCE_SSH unset)
+
+If you see Permission denied (publickey,password) using user@IP but alias works, define ROSBOT_TARGET=rosbot-ai to force the alias (so SSH picks up IdentityFile and User from config).
+
+
 ---
 
 ### Strategy 2: Remote Execution Scripts for AI Agents
